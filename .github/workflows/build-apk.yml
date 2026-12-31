@@ -40,8 +40,9 @@ jobs:
       - name: Ensure Android project files exist
         run: |
           if [ ! -f android/build.gradle ] && [ ! -f android/build.gradle.kts ]; then
-            echo "Generating missing Android Gradle scaffold..."
-            flutter create . --platforms=android --org com.playvia
+            echo "Removing incomplete android directory and generating clean Android scaffold..."
+            rm -rf android
+            flutter create . --platforms=android --org com.playvia --project-name playvia
           fi
 
       - name: Install dependencies
