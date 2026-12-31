@@ -1,5 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+class _AdminUser {
+  _AdminUser({
+    required this.name,
+    required this.email,
+    required this.role,
+    required this.active,
+  });
+
+  final String name;
+  final String email;
+  final String role;
+  bool active;
+}
+
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key});
 
@@ -17,11 +31,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   static const _cyan = Color(0xFF06B6D4);
   static const _emerald = Color(0xFF10B981);
 
-  final List<({String name, String email, String role, bool active})> _users = [
-    (name: 'Maya Patel', email: 'maya@playvia.app', role: 'Player', active: true),
-    (name: 'Arjun Nair', email: 'arjun@playvia.app', role: 'Player', active: true),
-    (name: 'Sofia Chen', email: 'sofia@playvia.app', role: 'Moderator', active: true),
-    (name: 'Liam Brooks', email: 'liam@playvia.app', role: 'Player', active: false),
+  final List<_AdminUser> _users = [
+    _AdminUser(name: 'Maya Patel', email: 'maya@playvia.app', role: 'Player', active: true),
+    _AdminUser(name: 'Arjun Nair', email: 'arjun@playvia.app', role: 'Player', active: true),
+    _AdminUser(name: 'Sofia Chen', email: 'sofia@playvia.app', role: 'Moderator', active: true),
+    _AdminUser(name: 'Liam Brooks', email: 'liam@playvia.app', role: 'Player', active: false),
   ];
 
   final List<String> _questions = [
@@ -49,11 +63,26 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     'Weekly leaderboard resets every Sunday at midnight.',
   ];
 
-  void _addItemDialog({required String title, required String hint, required void Function(String) onAdd}) {
-    final ctrl = TextEditingController();
+  static const _weeklyEngagement = [
+    ('Mon', 0.48),
+    ('Tue', 0.66),
+    ('Wed', 0.54),
+    ('Thu', 0.85),
+    ('Fri', 0.72),
+    ('Sat', 0.96),
+    ('Sun', 0.79),
+  ];
+
+  void _itemDialog({
+    required String title,
+    required String hint,
+    String initialValue = '',
+    required void Function(String) onSave,
+  }) {
+    final ctrl = TextEditingController(text: initialValue);
     showDialog<void>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (ctx) => AlertDialog(
         backgroundColor: _surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
@@ -62,6 +91,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         title: Text(title, style: const TextStyle(color: _text, fontWeight: FontWeight.w800)),
         content: TextField(
           controller: ctrl,
+          maxLines: 2,
           style: const TextStyle(color: _text),
           decoration: InputDecoration(
             hintText: hint,
@@ -70,20 +100,31 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('Cancel', style: TextStyle(color: _muted)),
           ),
           ElevatedButton(
             onPressed: () {
               final value = ctrl.text.trim();
               if (value.isNotEmpty) {
-                setState(() => onAdd(value));
+                setState(() => onSave(value));
               }
-              Navigator.of(context).pop();
+              Navigator.of(ctx).pop();
             },
-            child: const Text('Add'),
+            child: Text(initialValue.isEmpty ? 'Add' : 'Save'),
           ),
         ],
+      ),
+    );
+  }
+
+  void _exportReport() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Report exported: ${_users.length} users, ${_questions.length} questions, ${_challenges.length} challenges.',
+        ),
+        duration: const Duration(milliseconds: 1800),
       ),
     );
   }
@@ -121,10 +162,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             _buildListTab(
               title: 'Civic Questions',
               items: _questions,
-              onAdd: () => _addItemDialog(
+              onAdd: () => _itemDialog(
                 title: 'Add Question',
                 hint: 'Enter quiz question...',
-                onAdd: (v) => _questions.add(v),
+                onSave: (v) => _questions.add(v),
+              ),
+              onEdit: (i) => _itemDialog(
+                title: 'Edit Question',
+                hint: 'Update quiz question...',
+                initialValue: _questions[i],
+                onSave: (v) => _questions[i] = v,
               ),
               onRemove: (i) => setState(() => _questions.removeAt(i)),
               icon: Icons.quiz_rounded,
@@ -132,10 +179,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             _buildListTab(
               title: 'Categories',
               items: _categories,
-              onAdd: () => _addItemDialog(
+              onAdd: () => _itemDialog(
                 title: 'Add Category',
                 hint: 'Enter category name...',
-                onAdd: (v) => _categories.add(v),
+                onSave: (v) => _categories.add(v),
+              ),
+              onEdit: (i) => _itemDialog(
+                title: 'Edit Category',
+                hint: 'Update category name...',
+                initialValue: _categories[i],
+                onSave: (v) => _categories[i] = v,
               ),
               onRemove: (i) => setState(() => _categories.removeAt(i)),
               icon: Icons.category_rounded,
@@ -143,10 +196,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             _buildListTab(
               title: 'Challenges',
               items: _challenges,
-              onAdd: () => _addItemDialog(
+              onAdd: () => _itemDialog(
                 title: 'Add Challenge',
                 hint: 'Title (+XP)',
-                onAdd: (v) => _challenges.add(v),
+                onSave: (v) => _challenges.add(v),
+              ),
+              onEdit: (i) => _itemDialog(
+                title: 'Edit Challenge',
+                hint: 'Update challenge...',
+                initialValue: _challenges[i],
+                onSave: (v) => _challenges[i] = v,
               ),
               onRemove: (i) => setState(() => _challenges.removeAt(i)),
               icon: Icons.flag_rounded,
@@ -154,10 +213,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             _buildListTab(
               title: 'Announcements',
               items: _announcements,
-              onAdd: () => _addItemDialog(
+              onAdd: () => _itemDialog(
                 title: 'Post Announcement',
                 hint: 'Enter announcement...',
-                onAdd: (v) => _announcements.insert(0, v),
+                onSave: (v) => _announcements.insert(0, v),
+              ),
+              onEdit: (i) => _itemDialog(
+                title: 'Edit Announcement',
+                hint: 'Update announcement...',
+                initialValue: _announcements[i],
+                onSave: (v) => _announcements[i] = v,
               ),
               onRemove: (i) => setState(() => _announcements.removeAt(i)),
               icon: Icons.campaign_rounded,
@@ -169,9 +234,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildAnalyticsTab() {
+    final activeUsers = _users.where((u) => u.active).length;
     final kpis = [
       ('50,240', 'Total Users', _violet, Icons.groups_rounded),
-      ('12,840', 'Daily Active', _cyan, Icons.trending_up_rounded),
+      ('$activeUsers / ${_users.length}', 'Active (Demo)', _cyan, Icons.verified_user_rounded),
       ('${_questions.length}', 'Questions', _emerald, Icons.quiz_rounded),
       ('${_challenges.length}', 'Challenges', const Color(0xFFF59E0B), Icons.flag_rounded),
     ];
@@ -181,35 +247,100 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 820),
-          child: GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.5,
-            children: kpis
-                .map(
-                  (k) => Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: _surface,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: _border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(k.$4, color: k.$3, size: 24),
-                        const SizedBox(height: 10),
-                        Text(k.$1, style: const TextStyle(color: _text, fontSize: 24, fontWeight: FontWeight.w800)),
-                        Text(k.$2, style: const TextStyle(color: _muted, fontSize: 12.5)),
-                      ],
-                    ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Analytics Reports', style: TextStyle(color: _text, fontSize: 18, fontWeight: FontWeight.w800)),
+                  OutlinedButton.icon(
+                    onPressed: _exportReport,
+                    icon: const Icon(Icons.download_rounded, size: 17, color: Color(0xFF67E8F9)),
+                    label: const Text('Export Report', style: TextStyle(color: Color(0xFF67E8F9))),
                   ),
-                )
-                .toList(),
+                ],
+              ),
+              const SizedBox(height: 14),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.5,
+                children: kpis
+                    .map(
+                      (k) => Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: _surface,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: _border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(k.$4, color: k.$3, size: 24),
+                            const SizedBox(height: 10),
+                            Text(k.$1, style: const TextStyle(color: _text, fontSize: 22, fontWeight: FontWeight.w800)),
+                            Text(k.$2, style: const TextStyle(color: _muted, fontSize: 12.5)),
+                          ],
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 18),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: _surface,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: _border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Weekly Engagement', style: TextStyle(color: _text, fontSize: 16, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      height: 130,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: _weeklyEngagement
+                            .map(
+                              (d) => Expanded(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    Container(
+                                      width: 24,
+                                      height: 92 * d.$2,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        gradient: const LinearGradient(
+                                          begin: Alignment.bottomCenter,
+                                          end: Alignment.topCenter,
+                                          colors: [_violet, _cyan],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(d.$1, style: const TextStyle(color: _muted, fontSize: 11.5, fontWeight: FontWeight.w600)),
+                                  ],
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -236,15 +367,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
             title: Text(u.name, style: const TextStyle(color: _text, fontWeight: FontWeight.w700)),
             subtitle: Text('${u.email} • ${u.role}', style: const TextStyle(color: _muted, fontSize: 12.5)),
-            trailing: Chip(
-              label: Text(u.active ? 'Active' : 'Paused'),
-              backgroundColor: (u.active ? _emerald : const Color(0xFFEF4444)).withValues(alpha: 0.18),
-              labelStyle: TextStyle(
-                color: u.active ? const Color(0xFF6EE7B7) : const Color(0xFFFCA5A5),
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
+            trailing: GestureDetector(
+              onTap: () => setState(() => u.active = !u.active),
+              child: Chip(
+                label: Text(u.active ? 'Active' : 'Paused'),
+                backgroundColor: (u.active ? _emerald : const Color(0xFFEF4444)).withValues(alpha: 0.18),
+                labelStyle: TextStyle(
+                  color: u.active ? const Color(0xFF6EE7B7) : const Color(0xFFFCA5A5),
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+                side: BorderSide.none,
               ),
-              side: BorderSide.none,
             ),
           ),
         );
@@ -256,6 +390,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     required String title,
     required List<String> items,
     required VoidCallback onAdd,
+    required void Function(int) onEdit,
     required void Function(int) onRemove,
     required IconData icon,
   }) {
@@ -292,9 +427,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             child: ListTile(
               leading: Icon(icon, color: const Color(0xFF67E8F9)),
               title: Text(items[i], style: const TextStyle(color: _text, fontSize: 14)),
-              trailing: IconButton(
-                onPressed: () => onRemove(i),
-                icon: const Icon(Icons.delete_outline_rounded, color: _muted, size: 20),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    onPressed: () => onEdit(i),
+                    icon: const Icon(Icons.edit_outlined, color: Color(0xFF67E8F9), size: 20),
+                    tooltip: 'Edit',
+                  ),
+                  IconButton(
+                    onPressed: () => onRemove(i),
+                    icon: const Icon(Icons.delete_outline_rounded, color: _muted, size: 20),
+                    tooltip: 'Delete',
+                  ),
+                ],
               ),
             ),
           ),
