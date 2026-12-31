@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/auth_service.dart';
 import '../services/locale_controller.dart';
 import '../services/theme_controller.dart';
+import 'admin_dashboard_screen.dart';
 import 'analytics_screen.dart';
 import 'assistant_screen.dart';
 import 'challenges_screen.dart';
@@ -259,6 +260,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         totalPoints: _totalPoints,
                         completedChallenges: _completedCount,
                       )),
+              _navPill('Admin', Icons.admin_panel_settings_outlined, const Color(0xFFFCD34D), () => const AdminDashboardScreen()),
               _navPill('Offline', Icons.offline_pin_outlined, const Color(0xFF6EE7B7), () => const OfflineScreen()),
               _navPill(LocaleController.instance.tr('alerts'), Icons.notifications_outlined, const Color(0xFFFCA5A5), () => const NotificationsScreen()),
               _navPill(LocaleController.instance.tr('for_you'), Icons.lightbulb_outline_rounded, const Color(0xFF67E8F9),
