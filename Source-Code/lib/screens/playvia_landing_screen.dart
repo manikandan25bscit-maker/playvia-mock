@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'auth_screen.dart';
+
 class PlayviaLandingScreen extends StatefulWidget {
   const PlayviaLandingScreen({super.key});
 
@@ -51,10 +53,10 @@ class _PlayviaLandingScreenState extends State<PlayviaLandingScreen> {
   }
 
   void _openGetStartedModal() {
-    showDialog<void>(
-      context: context,
-      barrierColor: const Color(0xC704050A),
-      builder: (_) => const _GetStartedDialog(),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const AuthScreen(initialRegister: true),
+      ),
     );
   }
 
