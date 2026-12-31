@@ -34,8 +34,11 @@ class _RewardsScreenState extends State<RewardsScreen> {
   static const _violet = Color(0xFF7C3AED);
   static const _cyan = Color(0xFF06B6D4);
   static const _emerald = Color(0xFF10B981);
+  static const _pink = Color(0xFFEC4899);
 
   late int _xp;
+  int _streakDays = 14;
+  bool _streakBonusClaimed = false;
 
   final List<_Milestone> _milestones = [
     _Milestone(
@@ -101,18 +104,114 @@ class _RewardsScreenState extends State<RewardsScreen> {
     return (current.$1, current.$2, nextThreshold);
   }
 
+  void _showCelebration({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+  }) {
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Close celebration',
+      barrierColor: const Color(0xBF04050A),
+      transitionDuration: const Duration(milliseconds: 360),
+      pageBuilder: (context, _, __) => Center(
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            width: 340,
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: _surface,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: color.withValues(alpha: 0.55)),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.35),
+                  blurRadius: 42,
+                  offset: const Offset(0, 14),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.2, end: 1.0),
+                  duration: const Duration(milliseconds: 500),
+                  curve: Curves.elasticOut,
+                  builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+                  child: CircleAvatar(
+                    radius: 36,
+                    backgroundColor: color.withValues(alpha: 0.2),
+                    child: Icon(icon, color: color, size: 38),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: _text, fontSize: 22, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: _muted, fontSize: 14, height: 1.45),
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _violet,
+                      foregroundColor: Colors.white,
+                      shape: const StadiumBorder(),
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                    ),
+                    child: const Text('Awesome!', style: TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      transitionBuilder: (_, anim, __, child) => ScaleTransition(
+        scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
+        child: FadeTransition(opacity: anim, child: child),
+      ),
+    );
+  }
+
+  void _claimDailyStreakBonus() {
+    if (_streakBonusClaimed) return;
+    setState(() {
+      _streakBonusClaimed = true;
+      _streakDays += 1;
+      _xp += 100;
+    });
+    _showCelebration(
+      title: 'Streak Bonus Claimed!',
+      subtitle: 'You reached a $_streakDays-day streak and earned +100 XP!',
+      icon: Icons.local_fire_department_rounded,
+      color: _pink,
+    );
+  }
+
   void _claim(_Milestone m) {
     if (m.claimed) return;
     setState(() {
       m.claimed = true;
       _xp += m.xpReward;
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Claimed "${m.title}" reward! +${m.xpReward} XP'),
-        backgroundColor: _emerald,
-        duration: const Duration(milliseconds: 1600),
-      ),
+    _showCelebration(
+      title: 'Milestone Unlocked!',
+      subtitle: '"${m.title}" complete — +${m.xpReward} XP added to your profile.',
+      icon: Icons.emoji_events_rounded,
+      color: const Color(0xFFF59E0B),
     );
   }
 
@@ -181,6 +280,62 @@ class _RewardsScreenState extends State<RewardsScreen> {
                             ? '${info.$3 - _xp} XP needed to unlock Level ${info.$1 + 1}'
                             : 'Max level unlocked! Keep earning badges.',
                         style: const TextStyle(color: _muted, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Daily Streak Bonus Card
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: _surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _pink.withValues(alpha: 0.45)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: _pink.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(Icons.local_fire_department_rounded, color: _pink, size: 26),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$_streakDays-Day Streak Bonus',
+                              style: const TextStyle(color: _text, fontSize: 15.5, fontWeight: FontWeight.w800),
+                            ),
+                            Text(
+                              _streakBonusClaimed
+                                  ? 'Bonus claimed for today — come back tomorrow!'
+                                  : 'Claim your daily check-in reward (+100 XP).',
+                              style: const TextStyle(color: _muted, fontSize: 12.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      ElevatedButton(
+                        onPressed: _streakBonusClaimed ? null : _claimDailyStreakBonus,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _pink,
+                          foregroundColor: Colors.white,
+                          shape: const StadiumBorder(),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        ),
+                        child: Text(
+                          _streakBonusClaimed ? 'Claimed' : '+100 XP',
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ],
                   ),
