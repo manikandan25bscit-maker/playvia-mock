@@ -10,6 +10,7 @@ import 'multiplayer_quiz_screen.dart';
 import 'playvia_landing_screen.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
+import 'recommendations_screen.dart';
 import 'rewards_screen.dart';
 import 'scenario_game_screen.dart';
 
@@ -179,6 +180,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: TextStyle(color: _text, fontSize: 19, fontWeight: FontWeight.w800),
         ),
         const Spacer(),
+        OutlinedButton.icon(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => RecommendationsScreen(userName: widget.userName),
+              ),
+            );
+          },
+          icon: const Icon(Icons.lightbulb_outline_rounded, size: 17),
+          label: const Text('For You'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: const Color(0xFF67E8F9),
+            side: const BorderSide(color: _border),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: const StadiumBorder(),
+          ),
+        ),
+        const SizedBox(width: 8),
         OutlinedButton.icon(
           onPressed: () {
             Navigator.of(context).push(
