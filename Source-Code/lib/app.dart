@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'screens/playvia_landing_screen.dart';
 import 'services/locale_controller.dart';
+import 'services/playvia_database.dart';
 import 'services/theme_controller.dart';
 import 'theme/playvia_theme.dart';
 
@@ -18,6 +19,7 @@ class _PlayviaAppState extends State<PlayviaApp> {
     super.initState();
     ThemeController.instance.load();
     LocaleController.instance.load();
+    PlayviaDatabase.instance.initialize();
   }
 
   @override
