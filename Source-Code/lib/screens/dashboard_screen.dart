@@ -163,232 +163,109 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildTopBar() {
-    return Row(
-      children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            gradient: const LinearGradient(colors: [_violet, _cyan]),
-          ),
-          child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 22),
-        ),
-        const SizedBox(width: 10),
-        const Text(
-          'playvia',
-          style: TextStyle(color: _text, fontSize: 19, fontWeight: FontWeight.w800),
-        ),
-        const Spacer(),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => RecommendationsScreen(userName: widget.userName),
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(offset: Offset(0, 10 * (1 - value)), child: child),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(11),
+                  gradient: const LinearGradient(colors: [_violet, _cyan]),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _violet.withValues(alpha: 0.45),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 22),
               ),
-            );
-          },
-          icon: const Icon(Icons.lightbulb_outline_rounded, size: 17),
-          label: const Text('For You'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFF67E8F9),
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => MultiplayerQuizScreen(userName: widget.userName),
+              const SizedBox(width: 10),
+              const Text(
+                'playvia',
+                style: TextStyle(color: _text, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.5),
               ),
-            );
-          },
-          icon: const Icon(Icons.sports_kabaddi_rounded, size: 17),
-          label: const Text('Battle'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFF9A8D4),
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => RewardsScreen(initialPoints: _totalPoints),
-              ),
-            );
-          },
-          icon: const Icon(Icons.emoji_events_outlined, size: 17),
-          label: const Text('Rewards'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFF6EE7B7),
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => LeaderboardScreen(
-                  currentUserName: widget.userName,
-                  currentUserPoints: _totalPoints,
-                  currentUserChallenges: _completedCount,
+              const Spacer(),
+              OutlinedButton.icon(
+                onPressed: _logout,
+                icon: const Icon(Icons.logout_rounded, size: 17),
+                label: const Text('Sign Out'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: _muted,
+                  side: const BorderSide(color: _border),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  shape: const StadiumBorder(),
                 ),
               ),
-            );
-          },
-          icon: const Icon(Icons.leaderboard_outlined, size: 17),
-          label: const Text('Ranks'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFFCD34D),
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
+            ],
           ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => AssistantScreen(userName: widget.userName),
-              ),
-            );
-          },
-          icon: const Icon(Icons.auto_awesome_rounded, size: 17),
-          label: const Text('AI Tutor'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFF67E8F9),
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _navPill('For You', Icons.lightbulb_outline_rounded, const Color(0xFF67E8F9),
+                  () => RecommendationsScreen(userName: widget.userName)),
+              _navPill('Battle', Icons.sports_kabaddi_rounded, const Color(0xFFF9A8D4),
+                  () => MultiplayerQuizScreen(userName: widget.userName)),
+              _navPill('Rewards', Icons.emoji_events_outlined, const Color(0xFF6EE7B7),
+                  () => RewardsScreen(initialPoints: _totalPoints)),
+              _navPill(
+                  'Ranks',
+                  Icons.leaderboard_outlined,
+                  const Color(0xFFFCD34D),
+                  () => LeaderboardScreen(
+                        currentUserName: widget.userName,
+                        currentUserPoints: _totalPoints,
+                        currentUserChallenges: _completedCount,
+                      )),
+              _navPill('AI Tutor', Icons.auto_awesome_rounded, const Color(0xFF67E8F9),
+                  () => AssistantScreen(userName: widget.userName)),
+              _navPill('Library', Icons.menu_book_outlined, _text, () => const LibraryScreen()),
+              _navPill('Scenarios', Icons.public_rounded, const Color(0xFFC4B5FD), () => const ScenarioGameScreen()),
+              _navPill('Daily', Icons.bolt_rounded, const Color(0xFFFCD34D), () => const DailyChallengeScreen()),
+              _navPill('Challenges', Icons.flag_outlined, const Color(0xFF6EE7B7), () => const ChallengesScreen()),
+              _navPill('Quiz', Icons.quiz_outlined, const Color(0xFF67E8F9), () => const QuizScreen()),
+              _navPill(
+                  'Profile',
+                  Icons.person_outline_rounded,
+                  _text,
+                  () => ProfileScreen(
+                        initialName: widget.userName,
+                        userEmail: widget.userEmail,
+                        totalPoints: _totalPoints,
+                        completedChallenges: _completedCount,
+                      )),
+            ],
           ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const LibraryScreen()),
-            );
-          },
-          icon: const Icon(Icons.menu_book_outlined, size: 17),
-          label: const Text('Library'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: _text,
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ScenarioGameScreen()),
-            );
-          },
-          icon: const Icon(Icons.public_rounded, size: 17),
-          label: const Text('Scenarios'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFC4B5FD),
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const DailyChallengeScreen()),
-            );
-          },
-          icon: const Icon(Icons.bolt_rounded, size: 17),
-          label: const Text('Daily'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFFFCD34D),
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ChallengesScreen()),
-            );
-          },
-          icon: const Icon(Icons.flag_outlined, size: 17),
-          label: const Text('Challenges'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFF6EE7B7),
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const QuizScreen()),
-            );
-          },
-          icon: const Icon(Icons.quiz_outlined, size: 17),
-          label: const Text('Quiz'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: const Color(0xFF67E8F9),
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ProfileScreen(
-                  initialName: widget.userName,
-                  userEmail: widget.userEmail,
-                  totalPoints: _totalPoints,
-                  completedChallenges: _completedCount,
-                ),
-              ),
-            );
-          },
-          icon: const Icon(Icons.person_outline_rounded, size: 17),
-          label: const Text('Profile'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: _text,
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-        const SizedBox(width: 8),
-        OutlinedButton.icon(
-          onPressed: _logout,
-          icon: const Icon(Icons.logout_rounded, size: 17),
-          label: const Text('Sign Out'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: _muted,
-            side: const BorderSide(color: _border),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            shape: const StadiumBorder(),
-          ),
-        ),
-      ],
+        ],
+      ),
+    );
+  }
+
+  Widget _navPill(String label, IconData icon, Color color, Widget Function() builder) {
+    return OutlinedButton.icon(
+      onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => builder())),
+      icon: Icon(icon, size: 16, color: color),
+      label: Text(label, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.w600)),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: _surface.withValues(alpha: 0.75),
+        side: const BorderSide(color: _border),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+        shape: const StadiumBorder(),
+      ),
     );
   }
 
