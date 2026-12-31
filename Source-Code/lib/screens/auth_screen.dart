@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import 'dashboard_screen.dart';
 
 enum _AuthMode { login, register, forgotRequest, forgotReset }
 
@@ -133,7 +134,14 @@ class _AuthScreenState extends State<AuthScreen> {
         _confirmCtrl.clear();
       });
     } else {
-      _showSuccessDialog(result.name ?? result.email ?? 'Player');
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => DashboardScreen(
+            userName: result.name?.isNotEmpty == true ? result.name! : 'Playvia Player',
+            userEmail: result.email ?? _emailCtrl.text.trim(),
+          ),
+        ),
+      );
     }
   }
 
