@@ -2,7 +2,7 @@
 
 > **Platform:** Android / Cross-Platform (Flutter & Dart)  
 > **Latest Release:** Automated via GitHub Actions → [Releases](https://github.com/manikandan25bscit-maker/playvia-mock/releases)  
-> **Download:** `playvia-release.apk`
+> **Download APK:** [playvia-release.apk (Latest Release)](https://github.com/manikandan25bscit-maker/playvia-mock/releases/latest/download/playvia-release.apk)
 
 ---
 
