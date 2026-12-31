@@ -266,10 +266,13 @@ class _AuthScreenState extends State<AuthScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   child: Row(
                     children: [
-                      IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.arrow_back_rounded, color: _text),
-                      ),
+                      if (Navigator.of(context).canPop())
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.arrow_back_rounded, color: _text),
+                        )
+                      else
+                        const SizedBox(width: 12),
                       const Text(
                         'playvia',
                         style: TextStyle(color: _text, fontSize: 18, fontWeight: FontWeight.w800),

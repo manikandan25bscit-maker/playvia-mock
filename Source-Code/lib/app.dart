@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/playvia_landing_screen.dart';
+import 'screens/auth_screen.dart';
 import 'services/locale_controller.dart';
 import 'services/playvia_database.dart';
 import 'services/theme_controller.dart';
@@ -37,7 +37,7 @@ class _PlayviaAppState extends State<PlayviaApp> {
           darkTheme: PlayviaTheme.dark,
           themeMode: ThemeController.instance.mode,
           locale: Locale(LocaleController.instance.code),
-          home: const PlayviaLandingScreen(),
+          home: const AuthScreen(),
         );
       },
     );
