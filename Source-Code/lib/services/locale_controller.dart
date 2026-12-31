@@ -68,10 +68,13 @@ class LocaleController extends ChangeNotifier {
     }
   }
 
-  Future<void> toggleLanguage() async {
-    _code = _code == 'en' ? 'ta' : 'en';
+  Future<void> setLanguage(String code) async {
+    if (code != 'en' && code != 'ta') return;
+    _code = code;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_prefKey, _code);
   }
+
+  Future<void> toggleLanguage() => setLanguage(_code == 'en' ? 'ta' : 'en');
 }

@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
-import 'dashboard_screen.dart';
-import 'onboarding_screen.dart';
+import 'language_select_screen.dart';
 
 enum _AuthMode { login, register, registerVerify, forgotRequest, forgotReset }
 
@@ -152,11 +151,14 @@ class _AuthScreenState extends State<AuthScreen> {
     } else {
       final name = result.name?.isNotEmpty == true ? result.name! : 'Playvia Player';
       final email = result.email ?? _emailCtrl.text.trim();
-      final destination = _mode == _AuthMode.registerVerify
-          ? OnboardingScreen(userName: name, userEmail: email)
-          : DashboardScreen(userName: name, userEmail: email);
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => destination),
+        MaterialPageRoute<void>(
+          builder: (_) => LanguageSelectScreen(
+            userName: name,
+            userEmail: email,
+            isNewUser: _mode == _AuthMode.registerVerify,
+          ),
+        ),
       );
     }
   }
