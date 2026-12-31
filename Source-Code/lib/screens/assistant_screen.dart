@@ -1,9 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'challenges_screen.dart';
+import 'library_screen.dart';
+import 'quiz_screen.dart';
+
 class _ChatMessage {
   const _ChatMessage({required this.text, required this.isUser});
   final String text;
   final bool isUser;
+}
+
+class _SmartSuggestion {
+  const _SmartSuggestion({
+    required this.title,
+    required this.reason,
+    required this.type,
+    required this.color,
+  });
+
+  final String title;
+  final String reason;
+  final String type; // 'Lesson', 'Quiz', 'Challenge'
+  final Color color;
 }
 
 class AssistantScreen extends StatefulWidget {
@@ -23,6 +41,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   static const _muted = Color(0xFF9AA3BA);
   static const _violet = Color(0xFF7C3AED);
   static const _cyan = Color(0xFF06B6D4);
+  static const _emerald = Color(0xFF10B981);
 
   final _inputCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
@@ -34,6 +53,28 @@ class _AssistantScreenState extends State<AssistantScreen> {
     'What are fundamental rights?',
     'How does voting work?',
     'How to spot misinformation?',
+    'What should I review next?',
+  ];
+
+  static const _smartSuggestions = <_SmartSuggestion>[
+    _SmartSuggestion(
+      title: 'Spotting Civic Misinformation',
+      reason: 'Missed 2 awareness questions in your last quiz',
+      type: 'Lesson',
+      color: Color(0xFFEC4899),
+    ),
+    _SmartSuggestion(
+      title: 'Public e-Services Drill',
+      reason: 'Based on your recent Services score (66%)',
+      type: 'Challenge',
+      color: _emerald,
+    ),
+    _SmartSuggestion(
+      title: 'Fundamental Rights (Medium)',
+      reason: 'Quick retry to reinforce constitutional remedies',
+      type: 'Quiz',
+      color: _cyan,
+    ),
   ];
 
   @override
@@ -43,7 +84,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     _messages.add(
       _ChatMessage(
         text:
-            'Hi $firstName! I’m your Playvia AI Civic Assistant. Ask me about democracy, fundamental rights, public services, or any civic concept—I’ll tailor my explanation to you.',
+            'Hi $firstName! I’m your Playvia AI Civic Tutor. Ask me to explain any civic concept, or tap a recommended topic above based on your recent quiz mistakes and learning history.',
         isUser: false,
       ),
     );
@@ -60,6 +101,13 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final q = query.toLowerCase();
     final firstName = widget.userName.split(' ').first;
 
+    if (q.contains('review') || q.contains('recommend') || q.contains('next')) {
+      return 'Based on your recent learning history, $firstName, here is your best study plan:\n\n'
+          '1. Review "Spotting Civic Misinformation" (you missed 2 awareness questions).\n'
+          '2. Try the "Public e-Services Drill" challenge to lift your Services mastery above 80%.\n'
+          '3. Retry the Medium Civic Quiz to lock in constitutional remedies.\n\n'
+          'Tap any recommendation card above to jump straight in!';
+    }
     if (q.contains('separation') || q.contains('branch')) {
       return 'Great question, $firstName! Separation of powers divides government into three branches:\n\n'
           '• Legislative — makes the laws.\n'
@@ -99,7 +147,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
         '• Which public institution or right is involved?\n'
         '• How can citizens participate or give feedback transparently?\n'
         '• What reliable official sources cover it?\n\n'
-        'Ask me about separation of powers, fundamental rights, elections, public services, or spotting misinformation for a detailed breakdown!';
+        'Ask me about separation of powers, fundamental rights, elections, public services, misinformation, or "What should I review next?"!';
   }
 
   Future<void> _sendMessage([String? preset]) async {
@@ -113,7 +161,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     });
     _scrollToBottom();
 
-    await Future<void>.delayed(const Duration(milliseconds: 550));
+    await Future<void>.delayed(const Duration(milliseconds: 520));
     if (!mounted) return;
 
     setState(() {
@@ -121,6 +169,15 @@ class _AssistantScreenState extends State<AssistantScreen> {
       _thinking = false;
     });
     _scrollToBottom();
+  }
+
+  void _openSuggestion(_SmartSuggestion s) {
+    final Widget page = switch (s.type) {
+      'Lesson' => const LibraryScreen(),
+      'Challenge' => const ChallengesScreen(),
+      _ => const QuizScreen(),
+    };
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   void _scrollToBottom() {
@@ -153,10 +210,58 @@ class _AssistantScreenState extends State<AssistantScreen> {
       ),
       body: Column(
         children: [
+          // Smart Recommendations Strip (based on missed answers & history)
+          SizedBox(
+            height: 92,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              itemCount: _smartSuggestions.length,
+              itemBuilder: (context, i) {
+                final s = _smartSuggestions[i];
+                return GestureDetector(
+                  onTap: () => _openSuggestion(s),
+                  child: Container(
+                    width: 240,
+                    margin: const EdgeInsets.only(right: 10),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: _surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: s.color.withValues(alpha: 0.4)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'RECOMMENDED • ${s.type.toUpperCase()}',
+                          style: TextStyle(color: s.color, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          s.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: _text, fontSize: 13.5, fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          s.reason,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: _muted, fontSize: 11.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
           // Quick prompts
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: Row(
               children: _quickPrompts
                   .map(
