@@ -37,6 +37,13 @@ jobs:
       - name: Verify Flutter environment
         run: flutter --version
 
+      - name: Ensure Android project files exist
+        run: |
+          if [ ! -f android/build.gradle ] && [ ! -f android/build.gradle.kts ]; then
+            echo "Generating missing Android Gradle scaffold..."
+            flutter create . --platforms=android --org com.playvia
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -47,6 +54,7 @@ jobs:
         run: |
           mkdir -p ../apk
           cp build/app/outputs/flutter-apk/app-release.apk ../apk/playvia-release.apk
+          ls -lh ../apk/playvia-release.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -57,13 +65,18 @@ jobs:
 
       - name: Publish GitHub Release with APK
         uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
+          target_commitish: ${{ github.sha }}
           name: Playvia APK ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v1.0.{0}', github.run_number) }}
           body: |
-            Automated Android release APK build for Playvia.
+            Automated Android release APK build for **Playvia** (`com.playvia.app`).
 
             **Download:** `playvia-release.apk` below.
           files: apk/playvia-release.apk
+          fail_on_unmatched_files: true
+          make_latest: 'true'
           draft: false
           prerelease: false
