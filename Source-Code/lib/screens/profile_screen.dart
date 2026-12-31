@@ -32,8 +32,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   static const _emerald = Color(0xFF10B981);
 
   late TextEditingController _usernameCtrl;
+  late TextEditingController _bioCtrl;
   late String _username;
+  String _bio = 'Curious civic learner exploring democracy, rights & public services.';
   int _avatarIndex = 0;
+  int _themeIndex = 0;
+  int _frameIndex = 2; // Gold default
 
   bool _pushNotifications = true;
   bool _dailyReminders = true;
@@ -44,6 +48,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
     (Icons.sports_esports_rounded, [Color(0xFFEC4899), Color(0xFF8B5CF6)]),
     (Icons.rocket_launch_rounded, [Color(0xFF06B6D4), Color(0xFF10B981)]),
     (Icons.bolt_rounded, [Color(0xFFF59E0B), Color(0xFFEF4444)]),
+    (Icons.auto_awesome_rounded, [Color(0xFF6366F1), Color(0xFF22D3EE)]),
+    (Icons.public_rounded, [Color(0xFF10B981), Color(0xFF3B82F6)]),
+  ];
+
+  static const _profileThemes = [
+    ('Obsidian Violet', [Color(0xFF7C3AED), Color(0xFF06B6D4)]),
+    ('Cyber Cyan', [Color(0xFF0891B2), Color(0xFF10B981)]),
+    ('Emerald Glow', [Color(0xFF059669), Color(0xFF22D3EE)]),
+    ('Sunset Ember', [Color(0xFFEC4899), Color(0xFFF59E0B)]),
+  ];
+
+  static const _achievementFrames = [
+    ('None', Color(0x00FFFFFF), 0.0),
+    ('Bronze', Color(0xFFCD7F32), 3.0),
+    ('Silver', Color(0xFFCBD5E1), 3.5),
+    ('Gold', Color(0xFFF59E0B), 4.0),
+    ('Champion', Color(0xFF22D3EE), 4.5),
   ];
 
   static const _achievements = [
@@ -58,16 +79,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.initState();
     _username = widget.initialName;
     _usernameCtrl = TextEditingController(text: _username);
+    _bioCtrl = TextEditingController(text: _bio);
   }
 
   @override
   void dispose() {
     _usernameCtrl.dispose();
+    _bioCtrl.dispose();
     super.dispose();
   }
 
-  void _editUsername() {
+  void _editDetails() {
     _usernameCtrl.text = _username;
+    _bioCtrl.text = _bio;
     showDialog<void>(
       context: context,
       builder: (_) => AlertDialog(
@@ -76,20 +100,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
           borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: _border),
         ),
-        title: const Text('Edit Username', style: TextStyle(color: _text, fontWeight: FontWeight.w800)),
-        content: TextField(
-          controller: _usernameCtrl,
-          style: const TextStyle(color: _text),
-          decoration: InputDecoration(
-            hintText: 'Enter your username',
-            hintStyle: const TextStyle(color: Color(0xFF64748B)),
-            filled: true,
-            fillColor: Colors.white.withValues(alpha: 0.04),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: _border),
+        title: const Text('Edit Profile Details', style: TextStyle(color: _text, fontWeight: FontWeight.w800)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _usernameCtrl,
+              style: const TextStyle(color: _text),
+              decoration: InputDecoration(
+                labelText: 'Username',
+                labelStyle: const TextStyle(color: _muted),
+                filled: true,
+                fillColor: Colors.white.withValues(alpha: 0.04),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _border)),
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _bioCtrl,
+              maxLines: 3,
+              style: const TextStyle(color: _text),
+              decoration: InputDecoration(
+                labelText: 'Bio',
+                labelStyle: const TextStyle(color: _muted),
+                filled: true,
+                fillColor: Colors.white.withValues(alpha: 0.04),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _border)),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -98,17 +137,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           ElevatedButton(
             onPressed: () {
-              final next = _usernameCtrl.text.trim();
-              if (next.length >= 2) {
-                setState(() => _username = next);
-              }
+              final nextName = _usernameCtrl.text.trim();
+              final nextBio = _bioCtrl.text.trim();
+              setState(() {
+                if (nextName.length >= 2) _username = nextName;
+                if (nextBio.isNotEmpty) _bio = nextBio;
+              });
               Navigator.of(context).pop();
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _violet,
-              foregroundColor: Colors.white,
-              shape: const StadiumBorder(),
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: _violet, foregroundColor: Colors.white, shape: const StadiumBorder()),
             child: const Text('Save'),
           ),
         ],
@@ -129,13 +166,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Choose profile picture',
-              style: TextStyle(color: _text, fontSize: 18, fontWeight: FontWeight.w800),
-            ),
+            const Text('Choose Avatar', style: TextStyle(color: _text, fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            Wrap(
+              spacing: 14,
+              runSpacing: 14,
               children: List.generate(_avatarPresets.length, (index) {
                 final preset = _avatarPresets[index];
                 final selected = index == _avatarIndex;
@@ -145,14 +180,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Navigator.of(context).pop();
                   },
                   child: Container(
-                    width: 62,
-                    height: 62,
+                    width: 58,
+                    height: 58,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(colors: preset.$2),
                       border: selected ? Border.all(color: Colors.white, width: 3) : null,
                     ),
-                    child: Icon(preset.$1, color: Colors.white, size: 30),
+                    child: Icon(preset.$1, color: Colors.white, size: 28),
                   ),
                 );
               }),
@@ -176,6 +211,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final preset = _avatarPresets[_avatarIndex];
+    final themeColors = _profileThemes[_themeIndex].$2;
+    final frame = _achievementFrames[_frameIndex];
 
     return Scaffold(
       backgroundColor: _bg,
@@ -193,33 +230,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Profile header
+                // Profile header with selected theme & achievement frame
                 Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: _surface,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: _border),
+                    border: Border.all(color: themeColors.first.withValues(alpha: 0.4)),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        themeColors.first.withValues(alpha: 0.25),
+                        _surface,
+                        themeColors.last.withValues(alpha: 0.14),
+                      ],
+                    ),
                   ),
                   child: Column(
                     children: [
                       Stack(
                         children: [
                           Container(
-                            width: 88,
-                            height: 88,
+                            padding: EdgeInsets.all(frame.$3 > 0 ? 4 : 0),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              gradient: LinearGradient(colors: preset.$2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: preset.$2.first.withValues(alpha: 0.45),
-                                  blurRadius: 24,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
+                              border: frame.$3 > 0 ? Border.all(color: frame.$2, width: frame.$3) : null,
                             ),
-                            child: Icon(preset.$1, color: Colors.white, size: 42),
+                            child: Container(
+                              width: 84,
+                              height: 84,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(colors: preset.$2),
+                              ),
+                              child: Icon(preset.$1, color: Colors.white, size: 40),
+                            ),
                           ),
                           Positioned(
                             right: 0,
@@ -244,45 +289,84 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            _username,
-                            style: const TextStyle(color: _text, fontSize: 22, fontWeight: FontWeight.w800),
-                          ),
+                          Text(_username, style: const TextStyle(color: _text, fontSize: 22, fontWeight: FontWeight.w800)),
                           IconButton(
-                            onPressed: _editUsername,
+                            onPressed: _editDetails,
                             icon: const Icon(Icons.edit_rounded, color: Color(0xFF67E8F9), size: 18),
-                            tooltip: 'Edit username',
+                            tooltip: 'Edit profile details',
                           ),
                         ],
                       ),
-                      Text(widget.userEmail, style: const TextStyle(color: _muted, fontSize: 13.5)),
+                      Text(widget.userEmail, style: const TextStyle(color: _muted, fontSize: 13)),
+                      const SizedBox(height: 8),
+                      Text(_bio, textAlign: TextAlign.center, style: const TextStyle(color: _text, fontSize: 13.5, height: 1.4)),
                     ],
                   ),
                 ),
                 const SizedBox(height: 20),
 
-                // Learning Statistics
-                const Text(
-                  'Learning Statistics',
-                  style: TextStyle(color: _text, fontSize: 17, fontWeight: FontWeight.w800),
+                // Profile Theme Selector
+                const Text('Profile Theme', style: TextStyle(color: _text, fontSize: 16.5, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: List.generate(_profileThemes.length, (i) {
+                    final t = _profileThemes[i];
+                    final selected = i == _themeIndex;
+                    return ChoiceChip(
+                      label: Text(t.$1),
+                      selected: selected,
+                      onSelected: (_) => setState(() => _themeIndex = i),
+                      selectedColor: t.$2.first.withValues(alpha: 0.35),
+                      backgroundColor: _surface,
+                      labelStyle: TextStyle(color: selected ? Colors.white : _muted, fontWeight: FontWeight.w600),
+                      side: BorderSide(color: selected ? t.$2.first : _border),
+                    );
+                  }),
                 ),
+                const SizedBox(height: 18),
+
+                // Achievement Frame Selector
+                const Text('Achievement Frame', style: TextStyle(color: _text, fontSize: 16.5, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: List.generate(_achievementFrames.length, (i) {
+                    final f = _achievementFrames[i];
+                    final selected = i == _frameIndex;
+                    return ChoiceChip(
+                      label: Text(f.$1),
+                      selected: selected,
+                      onSelected: (_) => setState(() => _frameIndex = i),
+                      selectedColor: (f.$3 > 0 ? f.$2 : _violet).withValues(alpha: 0.3),
+                      backgroundColor: _surface,
+                      labelStyle: TextStyle(color: selected ? Colors.white : _muted, fontWeight: FontWeight.w600),
+                      side: BorderSide(color: selected ? (f.$3 > 0 ? f.$2 : _violet) : _border),
+                    );
+                  }),
+                ),
+                const SizedBox(height: 22),
+
+                // Profile Statistics
+                const Text('Profile Statistics', style: TextStyle(color: _text, fontSize: 17, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(child: _MiniMetric(label: 'Total XP', value: '${widget.totalPoints}', color: const Color(0xFFF59E0B))),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(child: _MiniMetric(label: 'Challenges', value: '${widget.completedChallenges}', color: _emerald)),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     const Expanded(child: _MiniMetric(label: 'Hours', value: '18.5h', color: _cyan)),
+                    const SizedBox(width: 8),
+                    const Expanded(child: _MiniMetric(label: 'Streak', value: '14d', color: Color(0xFFEC4899))),
                   ],
                 ),
                 const SizedBox(height: 24),
 
                 // Achievements
-                const Text(
-                  'Achievements',
-                  style: TextStyle(color: _text, fontSize: 17, fontWeight: FontWeight.w800),
-                ),
+                const Text('Achievements', style: TextStyle(color: _text, fontSize: 17, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
                 ..._achievements.map(
                   (a) => Container(
@@ -326,10 +410,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 24),
 
                 // Account Settings
-                const Text(
-                  'Account Settings',
-                  style: TextStyle(color: _text, fontSize: 17, fontWeight: FontWeight.w800),
-                ),
+                const Text('Account Settings', style: TextStyle(color: _text, fontSize: 17, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
                 Container(
                   decoration: BoxDecoration(
@@ -396,7 +477,7 @@ class _MiniMetric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       decoration: BoxDecoration(
         color: const Color(0xFF10121C),
         borderRadius: BorderRadius.circular(18),
@@ -404,9 +485,9 @@ class _MiniMetric extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(value, style: TextStyle(color: color, fontSize: 21, fontWeight: FontWeight.w800)),
+          Text(value, style: TextStyle(color: color, fontSize: 19, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
-          Text(label, style: const TextStyle(color: Color(0xFF9AA3BA), fontSize: 12)),
+          Text(label, style: const TextStyle(color: Color(0xFF9AA3BA), fontSize: 11.5)),
         ],
       ),
     );
