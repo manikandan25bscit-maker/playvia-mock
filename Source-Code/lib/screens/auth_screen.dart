@@ -4,7 +4,7 @@ import '../services/auth_service.dart';
 import 'dashboard_screen.dart';
 import 'onboarding_screen.dart';
 
-enum _AuthMode { login, register, forgotRequest, forgotReset }
+enum _AuthMode { login, register, registerVerify, forgotRequest, forgotReset }
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, this.initialRegister = false});
@@ -39,6 +39,7 @@ class _AuthScreenState extends State<AuthScreen> {
   String? _statusMessage;
   bool _statusIsError = false;
   String? _demoResetCode;
+  String? _demoVerifyCode;
 
   @override
   void initState() {
@@ -67,6 +68,7 @@ class _AuthScreenState extends State<AuthScreen> {
       _statusMessage = null;
       _statusIsError = false;
       if (mode != _AuthMode.forgotReset) _demoResetCode = null;
+      if (mode != _AuthMode.registerVerify) _demoVerifyCode = null;
     });
   }
 
@@ -95,11 +97,18 @@ class _AuthScreenState extends State<AuthScreen> {
           password: _passwordCtrl.text,
         );
       case _AuthMode.register:
-        result = await AuthService.register(
-          name: _nameCtrl.text,
-          email: _emailCtrl.text,
-          password: _passwordCtrl.text,
-        );
+        result = await AuthService.requestEmailVerification(_emailCtrl.text);
+      case _AuthMode.registerVerify:
+        final verified = AuthService.verifyEmailCode(_emailCtrl.text, _codeCtrl.text);
+        if (!verified.success) {
+          result = verified;
+        } else {
+          result = await AuthService.register(
+            name: _nameCtrl.text,
+            email: _emailCtrl.text,
+            password: _passwordCtrl.text,
+          );
+        }
       case _AuthMode.forgotRequest:
         result = await AuthService.requestPasswordReset(_emailCtrl.text);
       case _AuthMode.forgotReset:
@@ -119,7 +128,13 @@ class _AuthScreenState extends State<AuthScreen> {
 
     if (!result.success) return;
 
-    if (_mode == _AuthMode.forgotRequest) {
+    if (_mode == _AuthMode.register) {
+      setState(() {
+        _demoVerifyCode = result.resetCode;
+        _codeCtrl.clear();
+        _mode = _AuthMode.registerVerify;
+      });
+    } else if (_mode == _AuthMode.forgotRequest) {
       setState(() {
         _demoResetCode = result.resetCode;
         _mode = _AuthMode.forgotReset;
@@ -137,7 +152,7 @@ class _AuthScreenState extends State<AuthScreen> {
     } else {
       final name = result.name?.isNotEmpty == true ? result.name! : 'Playvia Player';
       final email = result.email ?? _emailCtrl.text.trim();
-      final destination = _mode == _AuthMode.register
+      final destination = _mode == _AuthMode.registerVerify
           ? OnboardingScreen(userName: name, userEmail: email)
           : DashboardScreen(userName: name, userEmail: email);
       Navigator.of(context).pushReplacement(
@@ -185,20 +200,23 @@ class _AuthScreenState extends State<AuthScreen> {
     final title = switch (_mode) {
       _AuthMode.login => 'Welcome back',
       _AuthMode.register => 'Create your account',
+      _AuthMode.registerVerify => 'Verify your Gmail',
       _AuthMode.forgotRequest => 'Reset your password',
       _AuthMode.forgotReset => 'Enter reset code',
     };
 
     final subtitle = switch (_mode) {
       _AuthMode.login => 'Sign in to access your squads, bookings, and streaks.',
-      _AuthMode.register => 'Join Playvia in seconds with a secure player profile.',
+      _AuthMode.register => 'Enter your details. We’ll verify your email with 2-step verification.',
+      _AuthMode.registerVerify => 'Enter the 6-digit code sent to ${_emailCtrl.text.trim()} to finish creating your account.',
       _AuthMode.forgotRequest => 'Enter your email to receive a 6-digit verification code.',
       _AuthMode.forgotReset => 'Verify your code and choose a strong new password.',
     };
 
     final ctaLabel = switch (_mode) {
       _AuthMode.login => 'Sign In',
-      _AuthMode.register => 'Create Account',
+      _AuthMode.register => 'Send Verification Code',
+      _AuthMode.registerVerify => 'Verify & Create Account',
       _AuthMode.forgotRequest => 'Send Reset Code',
       _AuthMode.forgotReset => 'Update Password',
     };
@@ -317,6 +335,22 @@ class _AuthScreenState extends State<AuthScreen> {
                                 Text(subtitle, style: const TextStyle(color: _muted, fontSize: 13.5, height: 1.5)),
                                 const SizedBox(height: 20),
 
+                                if (_demoVerifyCode != null) ...[
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    margin: const EdgeInsets.only(bottom: 16),
+                                    decoration: BoxDecoration(
+                                      color: _cyan.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: _cyan.withValues(alpha: 0.35)),
+                                    ),
+                                    child: Text(
+                                      'Demo Gmail 2FA code: $_demoVerifyCode',
+                                      style: const TextStyle(color: Color(0xFF67E8F9), fontWeight: FontWeight.w700, fontSize: 13),
+                                    ),
+                                  ),
+                                ],
+
                                 if (_demoResetCode != null) ...[
                                   Container(
                                     padding: const EdgeInsets.all(12),
@@ -375,7 +409,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   validator: AuthService.validateEmail,
                                 ),
 
-                                if (_mode == _AuthMode.forgotReset) ...[
+                                if (_mode == _AuthMode.forgotReset || _mode == _AuthMode.registerVerify) ...[
                                   const SizedBox(height: 14),
                                   _buildField(
                                     controller: _codeCtrl,
@@ -387,7 +421,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ),
                                 ],
 
-                                if (_mode != _AuthMode.forgotRequest) ...[
+                                if (_mode != _AuthMode.forgotRequest && _mode != _AuthMode.registerVerify) ...[
                                   const SizedBox(height: 14),
                                   _buildField(
                                     controller: _passwordCtrl,
@@ -492,6 +526,31 @@ class _AuthScreenState extends State<AuthScreen> {
                                         : Text(ctaLabel, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                                   ),
                                 ),
+
+                                if (_mode == _AuthMode.registerVerify) ...[
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      TextButton(
+                                        onPressed: () => _switchMode(_AuthMode.register),
+                                        child: const Text('Back', style: TextStyle(color: _muted)),
+                                      ),
+                                      TextButton(
+                                        onPressed: () async {
+                                          final res = await AuthService.requestEmailVerification(_emailCtrl.text);
+                                          if (!mounted) return;
+                                          setState(() {
+                                            _demoVerifyCode = res.resetCode;
+                                            _statusMessage = res.message;
+                                            _statusIsError = !res.success;
+                                          });
+                                        },
+                                        child: const Text('Resend Code', style: TextStyle(color: Color(0xFF67E8F9), fontWeight: FontWeight.w700)),
+                                      ),
+                                    ],
+                                  ),
+                                ],
 
                                 if (_mode == _AuthMode.forgotRequest || _mode == _AuthMode.forgotReset) ...[
                                   const SizedBox(height: 12),

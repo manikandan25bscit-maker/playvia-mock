@@ -23,6 +23,52 @@ class AuthService {
   static const _usersKey = 'playvia_auth_users_v1';
   static const _sessionKey = 'playvia_auth_session_v1';
   static final Map<String, ({String code, DateTime expiresAt})> _resetCodes = {};
+  static final Map<String, ({String code, DateTime expiresAt})> _verifyCodes = {};
+
+  static Future<AuthResult> requestEmailVerification(String email) async {
+    final normalized = email.trim().toLowerCase();
+    final err = validateEmail(normalized);
+    if (err != null) {
+      return AuthResult(success: false, message: err);
+    }
+    final users = await _loadUsers();
+    if (users.containsKey(normalized)) {
+      return const AuthResult(
+        success: false,
+        message: 'An account with this email already exists.',
+      );
+    }
+    final code = _generateResetCode();
+    _verifyCodes[normalized] = (
+      code: code,
+      expiresAt: DateTime.now().add(const Duration(minutes: 10)),
+    );
+    return AuthResult(
+      success: true,
+      message: 'A 6-digit verification code has been sent to $normalized.',
+      email: normalized,
+      resetCode: code,
+    );
+  }
+
+  static AuthResult verifyEmailCode(String email, String code) {
+    final normalized = email.trim().toLowerCase();
+    final entry = _verifyCodes[normalized];
+    if (entry == null || DateTime.now().isAfter(entry.expiresAt)) {
+      return const AuthResult(
+        success: false,
+        message: 'Verification code expired. Please resend a new code.',
+      );
+    }
+    if (entry.code != code.trim()) {
+      return const AuthResult(
+        success: false,
+        message: 'Incorrect verification code. Please check your Gmail.',
+      );
+    }
+    _verifyCodes.remove(normalized);
+    return const AuthResult(success: true, message: 'Email verified successfully!');
+  }
 
   /// Lightweight deterministic salted digest for offline demo storage (no external deps).
   /// For production backends, replace with Argon2id / bcrypt / PBKDF2 on a server.
