@@ -6,6 +6,7 @@ import 'challenges_screen.dart';
 import 'daily_challenge_screen.dart';
 import 'leaderboard_screen.dart';
 import 'library_screen.dart';
+import 'multiplayer_quiz_screen.dart';
 import 'playvia_landing_screen.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
@@ -178,6 +179,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: TextStyle(color: _text, fontSize: 19, fontWeight: FontWeight.w800),
         ),
         const Spacer(),
+        OutlinedButton.icon(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MultiplayerQuizScreen(userName: widget.userName),
+              ),
+            );
+          },
+          icon: const Icon(Icons.sports_kabaddi_rounded, size: 17),
+          label: const Text('Battle'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: const Color(0xFFF9A8D4),
+            side: const BorderSide(color: _border),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: const StadiumBorder(),
+          ),
+        ),
+        const SizedBox(width: 8),
         OutlinedButton.icon(
           onPressed: () {
             Navigator.of(context).push(
