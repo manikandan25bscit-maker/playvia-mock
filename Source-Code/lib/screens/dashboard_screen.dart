@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import '../services/theme_controller.dart';
 import 'assistant_screen.dart';
 import 'challenges_screen.dart';
 import 'daily_challenge_screen.dart';
@@ -198,6 +199,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 style: TextStyle(color: _text, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.5),
               ),
               const Spacer(),
+              ListenableBuilder(
+                listenable: ThemeController.instance,
+                builder: (_, __) => OutlinedButton.icon(
+                  onPressed: () => ThemeController.instance.cycleMode(),
+                  icon: Icon(ThemeController.instance.icon, size: 16),
+                  label: Text(ThemeController.instance.label),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF67E8F9),
+                    side: const BorderSide(color: _border),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    shape: const StadiumBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
               OutlinedButton.icon(
                 onPressed: _logout,
                 icon: const Icon(Icons.logout_rounded, size: 17),

@@ -120,4 +120,83 @@ class PlayviaTheme {
       ),
     );
   }
+
+  static ThemeData get light {
+    final base = ThemeData.light(useMaterial3: true);
+    const lightBg = Color(0xFFF6F7FB);
+    const lightSurface = Colors.white;
+    const lightBorder = Color(0x180F172A);
+    const lightText = Color(0xFF0F172A);
+    const lightMuted = Color(0xFF475569);
+
+    return base.copyWith(
+      scaffoldBackgroundColor: lightBg,
+      colorScheme: const ColorScheme.light(
+        primary: violet,
+        secondary: cyan,
+        surface: lightSurface,
+        error: danger,
+        onPrimary: Colors.white,
+        onSecondary: Colors.white,
+        onSurface: lightText,
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        iconTheme: IconThemeData(color: lightText),
+        titleTextStyle: TextStyle(
+          color: lightText,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.4,
+        ),
+      ),
+      textTheme: base.textTheme.copyWith(
+        displaySmall: const TextStyle(color: lightText, fontWeight: FontWeight.w800, letterSpacing: -1.2),
+        headlineMedium: const TextStyle(color: lightText, fontWeight: FontWeight.w800, letterSpacing: -0.8),
+        titleLarge: const TextStyle(color: lightText, fontWeight: FontWeight.w700, letterSpacing: -0.3),
+        titleMedium: const TextStyle(color: lightText, fontWeight: FontWeight.w700),
+        bodyLarge: const TextStyle(color: lightText, height: 1.5),
+        bodyMedium: const TextStyle(color: lightMuted, height: 1.5),
+      ),
+      cardTheme: CardThemeData(
+        color: lightSurface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: lightBorder),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: violet,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.1),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: lightText,
+          side: const BorderSide(color: lightBorder),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
+    );
+  }
 }

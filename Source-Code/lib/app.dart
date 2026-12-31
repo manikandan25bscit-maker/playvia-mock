@@ -1,20 +1,37 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/playvia_landing_screen.dart';
+import 'services/theme_controller.dart';
 import 'theme/playvia_theme.dart';
 
-class PlayviaApp extends StatelessWidget {
+class PlayviaApp extends StatefulWidget {
   const PlayviaApp({super.key});
 
   @override
+  State<PlayviaApp> createState() => _PlayviaAppState();
+}
+
+class _PlayviaAppState extends State<PlayviaApp> {
+  @override
+  void initState() {
+    super.initState();
+    ThemeController.instance.load();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Playvia',
-      debugShowCheckedModeBanner: false,
-      theme: PlayviaTheme.dark,
-      darkTheme: PlayviaTheme.dark,
-      themeMode: ThemeMode.dark,
-      home: const PlayviaLandingScreen(),
+    return ListenableBuilder(
+      listenable: ThemeController.instance,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'Playvia',
+          debugShowCheckedModeBanner: false,
+          theme: PlayviaTheme.light,
+          darkTheme: PlayviaTheme.dark,
+          themeMode: ThemeController.instance.mode,
+          home: const PlayviaLandingScreen(),
+        );
+      },
     );
   }
 }
