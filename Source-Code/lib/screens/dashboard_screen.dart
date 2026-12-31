@@ -8,6 +8,7 @@ import 'daily_challenge_screen.dart';
 import 'leaderboard_screen.dart';
 import 'library_screen.dart';
 import 'multiplayer_quiz_screen.dart';
+import 'notifications_screen.dart';
 import 'playvia_landing_screen.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
@@ -232,6 +233,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              _navPill('Alerts', Icons.notifications_outlined, const Color(0xFFFCA5A5), () => const NotificationsScreen()),
               _navPill('For You', Icons.lightbulb_outline_rounded, const Color(0xFF67E8F9),
                   () => RecommendationsScreen(userName: widget.userName)),
               _navPill('Battle', Icons.sports_kabaddi_rounded, const Color(0xFFF9A8D4),
