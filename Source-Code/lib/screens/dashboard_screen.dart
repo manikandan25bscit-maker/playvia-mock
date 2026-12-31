@@ -7,6 +7,7 @@ import 'admin_dashboard_screen.dart';
 import 'analytics_screen.dart';
 import 'assistant_screen.dart';
 import 'challenges_screen.dart';
+import 'community_screen.dart';
 import 'daily_challenge_screen.dart';
 import 'leaderboard_screen.dart';
 import 'library_screen.dart';
@@ -302,6 +303,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         totalPoints: _totalPoints,
                         completedChallenges: _completedCount,
                       )),
+              _navPill('Community', Icons.forum_outlined, const Color(0xFFF9A8D4),
+                  () => CommunityScreen(userName: widget.userName)),
               _navPill('Admin', Icons.admin_panel_settings_outlined, const Color(0xFFFCD34D), () => const AdminDashboardScreen()),
               _navPill('Offline', Icons.offline_pin_outlined, const Color(0xFF6EE7B7), () => const OfflineScreen()),
               _navPill(LocaleController.instance.tr('alerts'), Icons.notifications_outlined, const Color(0xFFFCA5A5), () => const NotificationsScreen()),
