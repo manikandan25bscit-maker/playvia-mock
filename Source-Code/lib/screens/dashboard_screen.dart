@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
 import '../services/theme_controller.dart';
+import 'analytics_screen.dart';
 import 'assistant_screen.dart';
 import 'challenges_screen.dart';
 import 'daily_challenge_screen.dart';
@@ -233,6 +234,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              _navPill(
+                  'Analytics',
+                  Icons.bar_chart_rounded,
+                  const Color(0xFF6EE7B7),
+                  () => AnalyticsScreen(
+                        totalPoints: _totalPoints,
+                        completedChallenges: _completedCount,
+                      )),
               _navPill('Alerts', Icons.notifications_outlined, const Color(0xFFFCA5A5), () => const NotificationsScreen()),
               _navPill('For You', Icons.lightbulb_outline_rounded, const Color(0xFF67E8F9),
                   () => RecommendationsScreen(userName: widget.userName)),
