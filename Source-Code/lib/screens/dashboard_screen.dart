@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import '../services/locale_controller.dart';
 import '../services/theme_controller.dart';
 import 'analytics_screen.dart';
 import 'assistant_screen.dart';
@@ -202,6 +203,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               const Spacer(),
               ListenableBuilder(
+                listenable: LocaleController.instance,
+                builder: (_, __) => OutlinedButton.icon(
+                  onPressed: () => LocaleController.instance.toggleLanguage(),
+                  icon: const Icon(Icons.translate_rounded, size: 16),
+                  label: Text(LocaleController.instance.label),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFC4B5FD),
+                    side: const BorderSide(color: _border),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    shape: const StadiumBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              ListenableBuilder(
                 listenable: ThemeController.instance,
                 builder: (_, __) => OutlinedButton.icon(
                   onPressed: () => ThemeController.instance.cycleMode(),
@@ -219,7 +235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               OutlinedButton.icon(
                 onPressed: _logout,
                 icon: const Icon(Icons.logout_rounded, size: 17),
-                label: const Text('Sign Out'),
+                label: Text(LocaleController.instance.tr('sign_out')),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _muted,
                   side: const BorderSide(color: _border),
@@ -235,22 +251,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
             runSpacing: 8,
             children: [
               _navPill(
-                  'Analytics',
+                  LocaleController.instance.tr('analytics'),
                   Icons.bar_chart_rounded,
                   const Color(0xFF6EE7B7),
                   () => AnalyticsScreen(
                         totalPoints: _totalPoints,
                         completedChallenges: _completedCount,
                       )),
-              _navPill('Alerts', Icons.notifications_outlined, const Color(0xFFFCA5A5), () => const NotificationsScreen()),
-              _navPill('For You', Icons.lightbulb_outline_rounded, const Color(0xFF67E8F9),
+              _navPill(LocaleController.instance.tr('alerts'), Icons.notifications_outlined, const Color(0xFFFCA5A5), () => const NotificationsScreen()),
+              _navPill(LocaleController.instance.tr('for_you'), Icons.lightbulb_outline_rounded, const Color(0xFF67E8F9),
                   () => RecommendationsScreen(userName: widget.userName)),
-              _navPill('Battle', Icons.sports_kabaddi_rounded, const Color(0xFFF9A8D4),
+              _navPill(LocaleController.instance.tr('battle'), Icons.sports_kabaddi_rounded, const Color(0xFFF9A8D4),
                   () => MultiplayerQuizScreen(userName: widget.userName)),
-              _navPill('Rewards', Icons.emoji_events_outlined, const Color(0xFF6EE7B7),
+              _navPill(LocaleController.instance.tr('rewards'), Icons.emoji_events_outlined, const Color(0xFF6EE7B7),
                   () => RewardsScreen(initialPoints: _totalPoints)),
               _navPill(
-                  'Ranks',
+                  LocaleController.instance.tr('ranks'),
                   Icons.leaderboard_outlined,
                   const Color(0xFFFCD34D),
                   () => LeaderboardScreen(
@@ -258,15 +274,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         currentUserPoints: _totalPoints,
                         currentUserChallenges: _completedCount,
                       )),
-              _navPill('AI Tutor', Icons.auto_awesome_rounded, const Color(0xFF67E8F9),
+              _navPill(LocaleController.instance.tr('ai_tutor'), Icons.auto_awesome_rounded, const Color(0xFF67E8F9),
                   () => AssistantScreen(userName: widget.userName)),
-              _navPill('Library', Icons.menu_book_outlined, _text, () => const LibraryScreen()),
-              _navPill('Scenarios', Icons.public_rounded, const Color(0xFFC4B5FD), () => const ScenarioGameScreen()),
-              _navPill('Daily', Icons.bolt_rounded, const Color(0xFFFCD34D), () => const DailyChallengeScreen()),
-              _navPill('Challenges', Icons.flag_outlined, const Color(0xFF6EE7B7), () => const ChallengesScreen()),
-              _navPill('Quiz', Icons.quiz_outlined, const Color(0xFF67E8F9), () => const QuizScreen()),
+              _navPill(LocaleController.instance.tr('library'), Icons.menu_book_outlined, _text, () => const LibraryScreen()),
+              _navPill(LocaleController.instance.tr('scenarios'), Icons.public_rounded, const Color(0xFFC4B5FD), () => const ScenarioGameScreen()),
+              _navPill(LocaleController.instance.tr('daily'), Icons.bolt_rounded, const Color(0xFFFCD34D), () => const DailyChallengeScreen()),
+              _navPill(LocaleController.instance.tr('challenges'), Icons.flag_outlined, const Color(0xFF6EE7B7), () => const ChallengesScreen()),
+              _navPill(LocaleController.instance.tr('quiz'), Icons.quiz_outlined, const Color(0xFF67E8F9), () => const QuizScreen()),
               _navPill(
-                  'Profile',
+                  LocaleController.instance.tr('profile'),
                   Icons.person_outline_rounded,
                   _text,
                   () => ProfileScreen(

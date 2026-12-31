@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/playvia_landing_screen.dart';
+import 'services/locale_controller.dart';
 import 'services/theme_controller.dart';
 import 'theme/playvia_theme.dart';
 
@@ -16,12 +17,16 @@ class _PlayviaAppState extends State<PlayviaApp> {
   void initState() {
     super.initState();
     ThemeController.instance.load();
+    LocaleController.instance.load();
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: ThemeController.instance,
+      listenable: Listenable.merge([
+        ThemeController.instance,
+        LocaleController.instance,
+      ]),
       builder: (context, _) {
         return MaterialApp(
           title: 'Playvia',
@@ -29,6 +34,7 @@ class _PlayviaAppState extends State<PlayviaApp> {
           theme: PlayviaTheme.light,
           darkTheme: PlayviaTheme.dark,
           themeMode: ThemeController.instance.mode,
+          locale: Locale(LocaleController.instance.code),
           home: const PlayviaLandingScreen(),
         );
       },
