@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
 import 'playvia_landing_screen.dart';
+import 'profile_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -169,6 +170,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: TextStyle(color: _text, fontSize: 19, fontWeight: FontWeight.w800),
         ),
         const Spacer(),
+        OutlinedButton.icon(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ProfileScreen(
+                  initialName: widget.userName,
+                  userEmail: widget.userEmail,
+                  totalPoints: _totalPoints,
+                  completedChallenges: _completedCount,
+                ),
+              ),
+            );
+          },
+          icon: const Icon(Icons.person_outline_rounded, size: 17),
+          label: const Text('Profile'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: _text,
+            side: const BorderSide(color: _border),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: const StadiumBorder(),
+          ),
+        ),
+        const SizedBox(width: 8),
         OutlinedButton.icon(
           onPressed: _logout,
           icon: const Icon(Icons.logout_rounded, size: 17),
