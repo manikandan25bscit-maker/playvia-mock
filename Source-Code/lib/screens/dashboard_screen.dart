@@ -45,6 +45,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   static const _emerald = Color(0xFF10B981);
 
   int _totalPoints = 2480;
+  int _selectedDayIndex = 5; // Saturday highlighted by default
+
+  final List<_GoalItem> _dailyGoals = [
+    _GoalItem('Complete 1 Civic Quiz', '+80 XP', 80, true),
+    _GoalItem('Read 1 Library Lesson', '+60 XP', 60, false),
+    _GoalItem('Finish Today’s Daily Challenge', '+100 XP', 100, false),
+  ];
+
   final List<_ChallengeItem> _challenges = [
     _ChallengeItem('Win 3 Pickup Matches', 'Sports • +250 XP', 250, true),
     _ChallengeItem('Host a Game Night', 'Social • +300 XP', 300, true),
@@ -54,17 +62,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
   ];
 
   static const _dailyActivity = [
-    ('Mon', 0.45, '45m'),
-    ('Tue', 0.72, '1h 12m'),
-    ('Wed', 0.35, '35m'),
-    ('Thu', 0.90, '1h 30m'),
-    ('Fri', 0.65, '1h 05m'),
-    ('Sat', 1.00, '1h 45m'),
-    ('Sun', 0.58, '58m'),
+    (day: 'Mon', ratio: 0.45, time: '45m', xp: 180, accuracy: 82),
+    (day: 'Tue', ratio: 0.72, time: '1h 12m', xp: 260, accuracy: 86),
+    (day: 'Wed', ratio: 0.35, time: '35m', xp: 140, accuracy: 79),
+    (day: 'Thu', ratio: 0.90, time: '1h 30m', xp: 310, accuracy: 91),
+    (day: 'Fri', ratio: 0.65, time: '1h 05m', xp: 220, accuracy: 85),
+    (day: 'Sat', ratio: 1.00, time: '1h 45m', xp: 340, accuracy: 94),
+    (day: 'Sun', ratio: 0.58, time: '58m', xp: 190, accuracy: 88),
+  ];
+
+  late final List<({String title, String subtitle, String xp, IconData icon, Color color})> _activityHistory = [
+    (title: 'Civic Quiz (Medium)', subtitle: 'Today • 90% accuracy', xp: '+240 XP', icon: Icons.quiz_rounded, color: _cyan),
+    (title: 'How Elections Work', subtitle: 'Yesterday • Lesson completed', xp: '+120 XP', icon: Icons.menu_book_rounded, color: _violet),
+    (title: 'Park Budget Vote Scenario', subtitle: '2 days ago • +20% Trust', xp: '+190 XP', icon: Icons.public_rounded, color: _emerald),
+    (title: 'Daily Challenge Streak', subtitle: '3 days ago • Speed bonus', xp: '+185 XP', icon: Icons.bolt_rounded, color: const Color(0xFFF59E0B)),
   ];
 
   int get _completedCount => _challenges.where((c) => c.completed).length;
   double get _progress => _challenges.isEmpty ? 0 : _completedCount / _challenges.length;
+
+  int get _goalsDone => _dailyGoals.where((g) => g.done).length;
+  double get _goalsProgress => _dailyGoals.isEmpty ? 0 : _goalsDone / _dailyGoals.length;
 
   String get _initials {
     final parts = widget.userName.trim().split(RegExp(r'\s+'));
@@ -80,6 +98,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
       MaterialPageRoute<void>(builder: (_) => const PlayviaLandingScreen()),
       (_) => false,
     );
+  }
+
+  void _toggleGoal(_GoalItem item) {
+    setState(() {
+      item.done = !item.done;
+      _totalPoints += item.done ? item.xp : -item.xp;
+    });
   }
 
   void _toggleChallenge(_ChallengeItem item) {
@@ -145,16 +170,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           ? Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(flex: 6, child: _buildChallengesCard()),
+                                Expanded(flex: 6, child: _buildInteractiveChartCard()),
                                 const SizedBox(width: 20),
-                                Expanded(flex: 5, child: _buildDailyActivityCard()),
+                                Expanded(flex: 5, child: _buildDailyGoalsCard()),
                               ],
                             )
                           : Column(
                               children: [
-                                _buildDailyActivityCard(),
+                                _buildInteractiveChartCard(),
                                 const SizedBox(height: 20),
+                                _buildDailyGoalsCard(),
+                              ],
+                            ),
+                      const SizedBox(height: 20),
+                      isWide
+                          ? Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(flex: 6, child: _buildChallengesCard()),
+                                const SizedBox(width: 20),
+                                Expanded(flex: 5, child: _buildActivityHistoryCard()),
+                              ],
+                            )
+                          : Column(
+                              children: [
                                 _buildChallengesCard(),
+                                const SizedBox(height: 20),
+                                _buildActivityHistoryCard(),
                               ],
                             ),
                     ],
@@ -413,25 +455,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
         icon: Icons.bolt_rounded,
         color: const Color(0xFFF59E0B),
         value: '$_totalPoints',
-        label: 'Total Points (XP)',
+        label: LocaleController.instance.tr('total_points'),
       ),
       _StatTile(
         icon: Icons.emoji_events_rounded,
         color: _emerald,
         value: '$_completedCount / ${_challenges.length}',
-        label: 'Completed Challenges',
+        label: LocaleController.instance.tr('completed_challenges'),
       ),
       _StatTile(
         icon: Icons.trending_up_rounded,
         color: _cyan,
         value: '${(_progress * 100).round()}%',
-        label: 'Overall Progress',
+        label: LocaleController.instance.tr('overall_progress'),
       ),
-      const _StatTile(
+      _StatTile(
         icon: Icons.local_fire_department_rounded,
-        color: Color(0xFFEC4899),
+        color: const Color(0xFFEC4899),
         value: '14 days',
-        label: 'Active Streak',
+        label: LocaleController.instance.tr('active_streak'),
       ),
     ];
 
@@ -451,6 +493,189 @@ class _DashboardScreenState extends State<DashboardScreen> {
       crossAxisSpacing: 12,
       childAspectRatio: 1.5,
       children: cards,
+    );
+  }
+
+  Widget _buildInteractiveChartCard() {
+    final selected = _dailyActivity[_selectedDayIndex];
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Interactive Performance',
+                style: TextStyle(color: _text, fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _cyan.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '${selected.day}: +${selected.xp} XP',
+                  style: const TextStyle(color: Color(0xFF67E8F9), fontSize: 11.5, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Tap a day • ${selected.time} played • ${selected.accuracy}% accuracy',
+            style: const TextStyle(color: _muted, fontSize: 12.5),
+          ),
+          const SizedBox(height: 22),
+          SizedBox(
+            height: 154,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: List.generate(_dailyActivity.length, (i) {
+                final day = _dailyActivity[i];
+                final isSelected = i == _selectedDayIndex;
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedDayIndex = i),
+                    behavior: HitTestBehavior.opaque,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Text(
+                          '${day.xp}',
+                          style: TextStyle(
+                            color: isSelected ? const Color(0xFF67E8F9) : _muted,
+                            fontSize: 10.5,
+                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          width: isSelected ? 30 : 22,
+                          height: 98 * day.ratio,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            gradient: LinearGradient(
+                              begin: Alignment.bottomCenter,
+                              end: Alignment.topCenter,
+                              colors: isSelected
+                                  ? [const Color(0xFF8B5CF6), const Color(0xFF67E8F9)]
+                                  : [_violet.withValues(alpha: 0.45), _cyan.withValues(alpha: 0.45)],
+                            ),
+                            boxShadow: isSelected
+                                ? [
+                                    BoxShadow(
+                                      color: _cyan.withValues(alpha: 0.35),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          day.day,
+                          style: TextStyle(
+                            color: isSelected ? _text : _muted,
+                            fontSize: 11.5,
+                            fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDailyGoalsCard() {
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Daily Goals',
+                style: TextStyle(color: _text, fontSize: 18, fontWeight: FontWeight.w800),
+              ),
+              Text(
+                '$_goalsDone / ${_dailyGoals.length} done',
+                style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 12.5, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: LinearProgressIndicator(
+              value: _goalsProgress,
+              minHeight: 7,
+              backgroundColor: Colors.white.withValues(alpha: 0.08),
+              valueColor: const AlwaysStoppedAnimation(_cyan),
+            ),
+          ),
+          const SizedBox(height: 14),
+          ..._dailyGoals.map(
+            (g) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: g.done ? 0.045 : 0.02),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: g.done ? _cyan.withValues(alpha: 0.4) : _border),
+              ),
+              child: ListTile(
+                dense: true,
+                onTap: () => _toggleGoal(g),
+                leading: Icon(
+                  g.done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                  color: g.done ? const Color(0xFF67E8F9) : _muted,
+                  size: 21,
+                ),
+                title: Text(
+                  g.title,
+                  style: TextStyle(
+                    color: _text,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    decoration: g.done ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+                trailing: Text(
+                  g.rewardLabel,
+                  style: TextStyle(
+                    color: g.done ? const Color(0xFF67E8F9) : const Color(0xFFFCD34D),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -531,7 +756,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildDailyActivityCard() {
+  Widget _buildActivityHistoryCard() {
     return Container(
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
@@ -542,64 +767,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Daily Activity',
-                style: TextStyle(color: _text, fontSize: 18, fontWeight: FontWeight.w800),
-              ),
-              Text(
-                'This Week',
-                style: TextStyle(color: _muted, fontSize: 12.5, fontWeight: FontWeight.w600),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
           const Text(
-            '7h 50m played • +640 XP earned',
-            style: TextStyle(color: Color(0xFF67E8F9), fontSize: 13, fontWeight: FontWeight.w600),
+            'Activity History',
+            style: TextStyle(color: _text, fontSize: 18, fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 22),
-          SizedBox(
-            height: 150,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: _dailyActivity.map((day) {
-                return Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Text(day.$3, style: const TextStyle(color: _muted, fontSize: 10)),
-                      const SizedBox(height: 6),
-                      Container(
-                        width: 24,
-                        height: 98 * day.$2,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          gradient: const LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [_violet, _cyan],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        day.$1,
-                        style: const TextStyle(color: _text, fontSize: 11.5, fontWeight: FontWeight.w600),
-                      ),
-                    ],
+          const SizedBox(height: 14),
+          ..._activityHistory.map(
+            (h) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.025),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _border),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: h.color.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(h.icon, color: h.color, size: 20),
                   ),
-                );
-              }).toList(),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(h.title, style: const TextStyle(color: _text, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                        Text(h.subtitle, style: const TextStyle(color: _muted, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                  Text(h.xp, style: const TextStyle(color: Color(0xFF6EE7B7), fontSize: 12.5, fontWeight: FontWeight.w800)),
+                ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _GoalItem {
+  _GoalItem(this.title, this.rewardLabel, this.xp, this.done);
+
+  final String title;
+  final String rewardLabel;
+  final int xp;
+  bool done;
 }
 
 class _ChallengeItem {
