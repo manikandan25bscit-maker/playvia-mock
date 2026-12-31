@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/auth_service.dart';
 import 'challenges_screen.dart';
 import 'daily_challenge_screen.dart';
+import 'library_screen.dart';
 import 'playvia_landing_screen.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
@@ -174,6 +175,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
           style: TextStyle(color: _text, fontSize: 19, fontWeight: FontWeight.w800),
         ),
         const Spacer(),
+        OutlinedButton.icon(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const LibraryScreen()),
+            );
+          },
+          icon: const Icon(Icons.menu_book_outlined, size: 17),
+          label: const Text('Library'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: _text,
+            side: const BorderSide(color: _border),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            shape: const StadiumBorder(),
+          ),
+        ),
+        const SizedBox(width: 8),
         OutlinedButton.icon(
           onPressed: () {
             Navigator.of(context).push(
