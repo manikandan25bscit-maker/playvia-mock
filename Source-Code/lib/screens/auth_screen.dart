@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
 import 'dashboard_screen.dart';
+import 'onboarding_screen.dart';
 
 enum _AuthMode { login, register, forgotRequest, forgotReset }
 
@@ -134,13 +135,13 @@ class _AuthScreenState extends State<AuthScreen> {
         _confirmCtrl.clear();
       });
     } else {
+      final name = result.name?.isNotEmpty == true ? result.name! : 'Playvia Player';
+      final email = result.email ?? _emailCtrl.text.trim();
+      final destination = _mode == _AuthMode.register
+          ? OnboardingScreen(userName: name, userEmail: email)
+          : DashboardScreen(userName: name, userEmail: email);
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => DashboardScreen(
-            userName: result.name?.isNotEmpty == true ? result.name! : 'Playvia Player',
-            userEmail: result.email ?? _emailCtrl.text.trim(),
-          ),
-        ),
+        MaterialPageRoute<void>(builder: (_) => destination),
       );
     }
   }
